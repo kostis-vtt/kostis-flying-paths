@@ -2,7 +2,8 @@
   "KFP": {
     "Tools": {
       "Select": "Select",
-      "Launcher": "Kostis's Flying Paths: all modules"
+      "Launcher": "Kostis's Flying Paths: all modules",
+      "History": "History: everything you can undo, newest first (click a step to undo back to it)"
     },
     "Settings": {
       "AssetFolder": {
@@ -22,6 +23,9 @@
     "Error": {
       "NoGM": "A GM must be connected to do that.",
       "UploadFailed": "Couldn't save {path} on the server. Check the upload permission, the free disk space and the asset folder in the module settings."
+    },
+    "Toolclip": {
+      "History": "Opens the list of steps the Kostis's Flying Paths modules can undo on this scene. Click a step to undo back to it."
     }
   }
 }

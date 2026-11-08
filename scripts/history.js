@@ -135,6 +135,30 @@ export class UndoStack {
     return this.#steps.length;
   }
 
+  /** The steps that can be undone on the viewed scene, newest first. */
+  static list() {
+    const scene = canvas?.scene?.id ?? null;
+    return this.#steps.filter(s => !s.sceneId || (s.sceneId === scene)).reverse();
+  }
+
+  /**
+   * Undo back to a step: it and every newer step on the viewed scene, newest first. Resolves with how many were undone.
+   * @param {UndoStep} step
+   */
+  static async undoTo(step) {
+    const list = this.list();
+    const n = list.indexOf(step);
+    if ( n < 0 ) return 0;
+    let done = 0;
+    for ( let i = 0; i <= n; i++ ) {
+      const undone = await this.undo();
+      if ( !undone ) break;
+      done++;
+      if ( undone === step ) break;
+    }
+    return done;
+  }
+
   /** Undo the latest step on the viewed scene. Resolves with it (or null). */
   static async undo() {
     if ( this.#busy ) return null;

@@ -88,7 +88,8 @@ const me = {id: "u1", isGM: true, isSelf: true, can: () => true};
 const settings = new Map([["kostis-flying-paths.assetFolder", ""]]);
 const moduleObj = {id: "kostis-flying-paths", version: "1.0.0", active: true};
 globalThis.foundry = {
-  utils: {randomID: () => Math.random().toString(36).slice(2, 14), isSubclass: () => true},
+  utils: {randomID: () => Math.random().toString(36).slice(2, 14), isSubclass: () => true,
+    escapeHTML: s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")},
   canvas: {layers: {
     PlaceablesLayer,
     InteractionLayer: class extends Display {
@@ -292,6 +293,26 @@ ok(Storage.root() === "my-assets/fx", "a custom asset folder can be configured")
   canvas.scene = {id: "S2"};
   ok(api.history.peek()?.label === "elsewhere", "and other scenes keep theirs");
   api.history.clear();
+  // The History list: every step on this scene, newest first; undo back to any of them
+  canvas.scene = {id: "S1"};
+  for ( const n of ["a", "b", "c", "d"] ) api.history.push(n, () => log.push(n));
+  canvas.scene = {id: "S2"};
+  api.history.push("other scene", () => log.push("other scene"));
+  canvas.scene = {id: "S1"};
+  const listed = api.history.list();
+  ok(listed.map(s => s.label).join() === "d,c,b,a", "the history lists this scene's steps, newest first");
+  log.length = 0;
+  ok(await api.history.undoTo(listed[2]) === 3 && log.join() === "d,c,b" && api.history.peek()?.label === "a",
+    "clicking a step undoes back to it: that step and every newer one, newest first");
+  ok(await api.history.undoTo(listed[0]) === 0, "(a step already undone does nothing)");
+  api.history.clear();
+  // The History button and the tool guide's hover cards
+  const {ToolGuide} = await import(pathToFileURL(ROOT + "scripts/guide.js").href);
+  const clip = ToolGuide.toolclip({title: "T", help: () => ({intro: "What it is for", lines: [{how: "Click", what: "does <this>"}]})});
+  ok(clip.heading === "T" && clip.items[0].paragraph === "What it is for" && clip.items[1].heading === "Click" && clip.items[1].content === "does &lt;this&gt;",
+    "a tool's guide becomes its hover card in the controls (its text escaped)");
+  ok(ToolGuide.toolclip({title: "T"}) === undefined && typeof api.openHistory === "function" && typeof api.guide.refresh === "function",
+    "(none without a guide); the API opens the History and refreshes the guide");
   // Ctrl+Z on the hub layer
   const hubLayer = new KfpLayer();
   canvas.scene = {id: "S1"};

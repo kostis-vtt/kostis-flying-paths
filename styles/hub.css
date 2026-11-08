@@ -151,3 +151,33 @@
 .kfp-launcher .kfp-member-body header .kfp-pill { margin-left: auto; }
 .kfp-launcher .kfp-member-body p { margin: 4px 0 8px; color: var(--kfp-muted); }
 .kfp-launcher .kfp-member-body footer { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* The tool guide: what each click does, with buttons for everything (bottom of the screen, while a map tool is in use) */
+#kfp-guide {
+  position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 60; width: min(560px, calc(100vw - 32px));
+  background: rgba(20, 18, 28, 0.94); color: #eee; border: 1px solid rgba(180, 108, 255, 0.55); border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55); font-size: 13px; pointer-events: auto;
+}
+#kfp-guide header { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; }
+#kfp-guide header > i { color: var(--kfp-accent, #b46cff); }
+#kfp-guide .kfp-guide-status { color: #ffe27a; font-size: 12px; }
+#kfp-guide .kfp-guide-spacer { flex: 1; }
+#kfp-guide .kfp-guide-body { padding: 0 12px 6px; max-height: 32vh; overflow-y: auto; }
+#kfp-guide .kfp-guide-body p { margin: 0 0 6px; color: #cfc8dd; }
+#kfp-guide ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; }
+#kfp-guide li { display: contents; }
+#kfp-guide li strong { color: #fff; white-space: nowrap; }
+#kfp-guide li span { color: #d8d2e6; }
+#kfp-guide footer { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 12px 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+#kfp-guide .kfp-guide-option { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; }
+#kfp-guide.folded .kfp-guide-body { display: none; }
+
+/* History */
+.kfp-history .kfp-history-root { display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 10px; }
+.kfp-history .kfp-history-list { list-style: none; margin: 0; padding: 0; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.kfp-history .kfp-history-list > li { flex-shrink: 0; }
+.kfp-history .kfp-history-row { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 6px 10px; text-align: left; }
+.kfp-history .kfp-history-row.latest { border-color: var(--kfp-accent, #b46cff); }
+.kfp-history .kfp-history-label { font-weight: 600; }
+.kfp-history footer { display: flex; justify-content: flex-end; }
+

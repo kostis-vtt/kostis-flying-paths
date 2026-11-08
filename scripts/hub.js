@@ -12,6 +12,8 @@ import {Relay} from "./relay.js";
 import {Storage} from "./storage.js";
 import {UndoStack, guardHistory} from "./history.js";
 import {KfpLayer} from "./layer.js";
+import {ToolGuide} from "./guide.js";
+import {HistoryPanel} from "./history-panel.js";
 import {Launcher} from "./launcher.js";
 import {Selection} from "./selection.js";
 import {Rng, hash32, hashId, mulberry32} from "./math/rng.js";
@@ -32,6 +34,15 @@ const api = {
   /** The shared canvas layer (null before the canvas is ready). */
   get layer() {
     return canvas?.[LAYER_NAME] ?? null;
+  },
+  /** The History window: every undoable step on the scene; click one to undo back to it. */
+  openHistory: () => HistoryPanel.open(),
+  /**
+   * The active map tool's guide (what each click does, with buttons). Tools call refresh() when what they can do
+   * changes (a line started, a point picked).
+   */
+  guide: {
+    refresh: () => ToolGuide.refresh()
   },
   /** Activate the shared layer with one of the registered tools. */
   activateTool(name) {
@@ -58,6 +69,10 @@ const api = {
     push: (label, undo, options) => UndoStack.push(label, undo, options),
     undo: () => UndoStack.undo(),
     peek: () => UndoStack.peek(),
+    /** The steps that can be undone on the viewed scene, newest first. */
+    list: () => UndoStack.list(),
+    /** Undo back to a step (it and every newer one). */
+    undoTo: step => UndoStack.undoTo(step),
     clear: sceneId => UndoStack.clear(sceneId)
   },
   math: {Rng, hash32, hashId, mulberry32, Perlin, Worley, fbm, ridged, warped, color}

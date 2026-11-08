@@ -1,10 +1,12 @@
 // The shared "Kostis's Flying Paths" canvas layer: one scene-control group whose tools are contributed by the
-// family's modules. Canvas input is routed to whichever registered tool is active, and each module gets its own
-// overlay container to draw previews into.
+// family's modules. Canvas input is routed to whichever registered tool is active (clicks, drags, and the pointer's
+// moves for tools that follow it), each module gets its own overlay container to draw previews into, and the active
+// tool's guide (what each click does, with buttons for everything) shows at the bottom of the screen.
 
 import {CONTROL_NAME, HUB_TITLE, LAYER_NAME} from "./const.js";
 import {Registry} from "./registry.js";
 import {UndoStack} from "./history.js";
+import {ToolGuide} from "./guide.js";
 
 export class KfpLayer extends foundry.canvas.layers.InteractionLayer {
 
@@ -23,6 +25,9 @@ export class KfpLayer extends foundry.canvas.layers.InteractionLayer {
     for ( const t of Registry.sortedTools() ) {
       if ( t.visible && !t.visible() ) continue;
       const tool = {name: t.name, order: t.order, title: t.title, icon: t.icon};
+      // The card Foundry shows when the tool is hovered: the tool's own, or its guide's text
+      const toolclip = t.toolclip ?? ToolGuide.toolclip(t);
+      if ( toolclip ) tool.toolclip = toolclip;
       if ( t.button ) {
         tool.button = true;
         tool.onChange = (event, active) => t.onChange?.(event, active);
@@ -33,6 +38,11 @@ export class KfpLayer extends foundry.canvas.layers.InteractionLayer {
       }
       tools[t.name] = tool;
     }
+    tools.kfpHistory = {
+      name: "kfpHistory", order: 999, title: "KFP.Tools.History", icon: "fa-solid fa-clock-rotate-left", button: true,
+      toolclip: {heading: "KFP.Tools.History", items: [{paragraph: "KFP.Toolclip.History"}]},
+      onChange: () => game.modules.get("kostis-flying-paths").api.openHistory()
+    };
     tools.kfpLauncher = {
       name: "kfpLauncher", order: 1000, title: "KFP.Tools.Launcher", icon: "fa-solid fa-feather-pointed", button: true,
       onChange: () => game.modules.get("kostis-flying-paths").api.openLauncher()
@@ -100,17 +110,28 @@ export class KfpLayer extends foundry.canvas.layers.InteractionLayer {
     if ( this.#current ) Registry.tools.get(this.#current)?.canvas?.deactivate?.(event);
     this.#current = Registry.tools.get(name)?.canvas ? name : null;
     if ( this.#current ) Registry.tools.get(name).canvas.activate?.(event);
+    ToolGuide.show(this.#current ? Registry.tools.get(this.#current) : null);
   }
+
+  /** The pointer moved over the canvas: tools that follow it (a preview under the cursor) hear where it is. */
+  #onPointerMove = event => {
+    const fn = this.tool?.canvas?.move;
+    if ( !fn || !canvas.ready ) return;
+    const p = canvas.canvasCoordinatesFromClient?.({x: event.clientX, y: event.clientY});
+    if ( p ) fn(event, {x: p.x, y: p.y});
+  };
 
   /** @inheritDoc */
   _activate() {
     super._activate?.();
+    canvas.app?.view?.addEventListener?.("pointermove", this.#onPointerMove);
     this.#switchTo(game.activeTool);
   }
 
   /** @inheritDoc */
   _deactivate() {
     super._deactivate?.();
+    canvas.app?.view?.removeEventListener?.("pointermove", this.#onPointerMove);
     this.#switchTo(null);
   }
 

@@ -28,8 +28,23 @@ import {FAMILY} from "./const.js";
  * @property {() => boolean} [visible]
  * @property {Function} [onChange]
  * @property {object} [canvas]        Canvas handlers while the tool is active: click, doubleClick, rightClick,
- *                                    dragStart, dragMove, dragDrop, dragCancel, activate, deactivate (each gets
- *                                    (event, point))
+ *                                    dragStart, dragMove, dragDrop, dragCancel, move (the pointer moved), activate,
+ *                                    deactivate (each gets (event, point))
+ * @property {ToolHelp|(() => ToolHelp)} [help]   The tool's guide, shown while it is in use (and as its toolclip)
+ * @property {object} [toolclip]      Foundry's toolclip (else one is made from `help`)
+ */
+
+/**
+ * What a tool's guide shows: what each mouse action does, and buttons for everything (so the mouse alone will do).
+ * @typedef {object} ToolHelp
+ * @property {string} [title]         Defaults to the tool's title
+ * @property {string} [icon]
+ * @property {string} [intro]         A sentence on what the tool is for
+ * @property {string} [status]        What is going on right now ("Drawing a line: 3 points")
+ * @property {{how: string, what: string}[]} [lines]          "Click" → "adds a point"…
+ * @property {{label: string, icon?: string, run: Function, primary?: boolean, danger?: boolean, disabled?: boolean,
+ *   hint?: string, visible?: boolean}[]} [actions]           Buttons
+ * @property {{label: string, checked: boolean, onChange: (checked: boolean) => void, hint?: string}[]} [options]
  */
 
 export class Registry {

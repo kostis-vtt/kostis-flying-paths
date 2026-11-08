@@ -23,11 +23,13 @@ The family's other modules each have their own manifest URL (see their pages); i
 ## What the hub provides
 
 - **Launcher**: the feather button at the end of the *Kostis's Flying Paths* scene controls, or a keybinding (Configure Controls → *Open Kostis's Flying Paths*). It lists every member, whether it is installed and enabled, and opens each one.
-- **Shared scene controls**: one *Kostis's Flying Paths* group where members add their map tools.
+- **Shared scene controls**: one *Kostis's Flying Paths* group where members add their map tools. Hover a tool to see what it does (Foundry's tool cards).
+- **Tool guides**: while one of the family's map tools is in use, a panel at the bottom of the screen says what every click, drag and right-click does, and has buttons for everything the tool can do, so the mouse alone will do (keys are only shortcuts). Fold it away with its arrow; **Done** puts the tool away.
 - **GM relay**: players' clients can ask the GM to do what they may not (create tokens, upload images). Built on Foundry's authenticated user queries.
 - **Asset storage**: generated images go to `worlds/<world>/kostis-flying-paths/` (change it in the module settings).
 - **Selection memory**: Foundry deselects your tokens when you switch to another set of controls. The hub remembers the tokens you last selected on the token layer, so the family's tools that act on "the selected token" (casting, auras, patrols for the selected NPCs) still know which one you meant.
 - **Undo**: one history for the whole family. Ctrl+Z on the Kostis's Flying Paths controls undoes the latest step (a painted hint, placed particles, generated walls…). On the token or walls layer it undoes whichever came last, your own edit or the family's step. Members' apps have Undo buttons too.
+- **History**: the clock button in the controls (and in the members' windows) lists every step that can be undone on the scene, newest first. Click one to undo back to it.
 - **Procedural maths**: seeded random numbers, Perlin/fractal/warped/cellular noise and OKLab colour mixing for members and macros (`KFP.math`).
 
 ## For developers
@@ -37,8 +39,12 @@ Hooks.once("kostisFlyingPaths.register", kfp => {
   kfp.registerSubmodule({id: "my-module", open: () => new MyApp().render(true)});
   kfp.registerTool({
     name: "myTool", submodule: "my-module", title: "Do the thing", icon: "fa-solid fa-star",
-    canvas: {click: (event, point) => console.log(point)}
+    canvas: {click: (event, point) => console.log(point), move: (event, point) => {/* the pointer moved */}},
+    // Its guide (and its hover card): what each click does, and buttons for everything
+    help: () => ({intro: "What it is for", lines: [{how: "Click", what: "does the thing"}],
+      actions: [{label: "Do it", run: () => {}}], options: [{label: "Snap", checked: true, onChange: on => {}}]})
   });
+  // (KFP.guide.refresh() redraws the guide when what the tool can do changes)
   kfp.relay.register("my-module.doIt", (payload, user) => { /* runs on the GM; check `user` */ });
 });
 await KFP.relay.call("my-module.doIt", {some: "data"});
