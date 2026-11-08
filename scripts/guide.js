@@ -2,7 +2,7 @@
 // what every click, drag and right-click does, and has buttons for everything the tool can do, so each tool can be
 // used with the mouse alone (keys are only shortcuts). Tools describe it in their `help` (see registry.js).
 
-import {HUB_ID} from "./const.js";
+import {CONTROL_NAME, HUB_ID} from "./const.js";
 
 const STORE = "kostis-guide-folded";
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
@@ -39,14 +39,36 @@ export class ToolGuide {
     return h && typeof h === "object" ? h : null;
   }
 
-  /** Show a tool's guide (null: hide it). */
+  /** The tool whose guide is shown (null: none). */
+  static get current() {
+    return this.#tool;
+  }
+
+  /**
+   * Show a tool's guide (null: hide it). A tool of another scene-control group (another module's own controls) names
+   * its group in `control`: the guide goes away by itself when the user leaves that group or tool.
+   */
   static show(tool) {
     this.#tool = tool ?? null;
+    if ( tool?.control ) this.#followControls();
     this.refresh();
   }
 
   static hide() {
     this.show(null);
+  }
+
+  static #following = false;
+
+  /** Foundry redraws the scene controls whenever the group or tool changes: a guide of a tool no longer in use goes. */
+  static #followControls() {
+    if ( this.#following ) return;
+    this.#following = true;
+    Hooks.on("renderSceneControls", () => {
+      const t = this.#tool;
+      if ( !t?.control ) return;
+      if ( (ui.controls?.control?.name !== t.control) || (ui.controls?.tool?.name !== t.name) ) this.hide();
+    });
   }
 
   /** Draw the guide again (a tool calls this when what it can do changes, e.g. a line is being drawn). */
@@ -102,7 +124,14 @@ export class ToolGuide {
       return this.refresh();
     }
     if ( el.hasAttribute("data-guide-done") ) {
-      game.modules.get(HUB_ID)?.api?.activateTool("kfpSelect");
+      const tool = this.#tool;
+      if ( typeof tool?.done === "function" ) tool.done();
+      else if ( tool?.control && (tool.control !== CONTROL_NAME) ) {
+        // (Another module's tool: back to Foundry's token selection)
+        this.hide();
+        ui.controls?.activate?.({control: "tokens", tool: "select"});
+      }
+      else game.modules.get(HUB_ID)?.api?.activateTool("kfpSelect");
       return;
     }
     const fn = this.#handlers[Number(el.dataset.guide)];

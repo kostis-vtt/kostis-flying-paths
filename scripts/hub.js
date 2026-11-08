@@ -42,7 +42,19 @@ const api = {
    * changes (a line started, a point picked).
    */
   guide: {
-    refresh: () => ToolGuide.refresh()
+    refresh: () => ToolGuide.refresh(),
+    /**
+     * Show the guide of a tool that lives outside the family's controls (a module's own scene-control group). The
+     * tool is {name, title, help, control, done?}: `control` and `name` are its scene-control group and tool, so
+     * the guide goes away when the user leaves them; `done` is what the guide's Done button does.
+     */
+    show: tool => ToolGuide.show(tool),
+    /** Hide the guide (only if it is this tool's, when one is given). */
+    hide: tool => {
+      if ( !tool || (ToolGuide.current === tool) ) ToolGuide.hide();
+    },
+    /** A tool's guide as a Foundry toolclip (the card shown when the tool is hovered in the scene controls). */
+    toolclip: tool => ToolGuide.toolclip(tool)
   },
   /** Activate the shared layer with one of the registered tools. */
   activateTool(name) {

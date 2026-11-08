@@ -113,10 +113,13 @@ export class KfpLayer extends foundry.canvas.layers.InteractionLayer {
     ToolGuide.show(this.#current ? Registry.tools.get(this.#current) : null);
   }
 
+  /** A drag is under way (the tool hears dragMove: not move as well). */
+  #dragging = false;
+
   /** The pointer moved over the canvas: tools that follow it (a preview under the cursor) hear where it is. */
   #onPointerMove = event => {
     const fn = this.tool?.canvas?.move;
-    if ( !fn || !canvas.ready ) return;
+    if ( !fn || this.#dragging || !canvas.ready ) return;
     const p = canvas.canvasCoordinatesFromClient?.({x: event.clientX, y: event.clientY});
     if ( p ) fn(event, {x: p.x, y: p.y});
   };
@@ -171,12 +174,18 @@ export class KfpLayer extends foundry.canvas.layers.InteractionLayer {
 
   /** @override */
   _onClickLeft2(event) {
-    if ( !this.#route("doubleClick", event) ) super._onClickLeft2?.(event);
+    // (Two quick clicks: a tool without a double-click hears the second one as a click)
+    if ( !this.#route("doubleClick", event) && !this.#route("click", event) ) super._onClickLeft2?.(event);
   }
 
   /** @override */
   _onClickRight(event) {
     if ( !this.#route("rightClick", event) ) super._onClickRight?.(event);
+  }
+
+  /** @override */
+  _onClickRight2(event) {
+    if ( !this.#route("rightClick", event) ) super._onClickRight2?.(event);
   }
 
   /** @override */
@@ -186,7 +195,7 @@ export class KfpLayer extends foundry.canvas.layers.InteractionLayer {
 
   /** @override */
   _onDragLeftStart(event) {
-    this.#route("dragStart", event);
+    this.#dragging = this.#route("dragStart", event);
   }
 
   /** @override */
@@ -197,12 +206,14 @@ export class KfpLayer extends foundry.canvas.layers.InteractionLayer {
 
   /** @override */
   _onDragLeftDrop(event) {
+    this.#dragging = false;
     const d = event.interactionData?.destination ?? canvas.mousePosition;
     this.#route("dragDrop", event, {x: d.x, y: d.y});
   }
 
   /** @override */
   _onDragLeftCancel(event) {
+    this.#dragging = false;
     this.#route("dragCancel", event);
   }
 }

@@ -92,7 +92,8 @@ export function guardHistory() {
 /**
  * @typedef {object} UndoStep
  * @property {string} label          Shown to the user ("Paint floor hint")
- * @property {Function} undo         Reverses the action (may be async)
+ * @property {Function} undo         Reverses the action (may be async). Returning false means there was nothing left
+ *                                   to reverse (already undone some other way): Ctrl+Z then undoes the next step
  * @property {string|null} sceneId   Steps only undo on the scene they were made on
  * @property {string} module         Which family member recorded it
  * @property {number} time
@@ -102,7 +103,11 @@ export class UndoStack {
   /** @type {UndoStep[]} */
   static #steps = [];
 
-  static LIMIT = 60;
+  /** How many steps each scene keeps (the oldest of that scene goes first). */
+  static LIMIT = 100;
+
+  /** Steps pushed with the same `merge` key this close together become one (a quick series of brush clicks). */
+  static MERGE_WINDOW = 1500;
 
   static #busy = false;
 
@@ -113,11 +118,28 @@ export class UndoStack {
    * @param {object} [options]
    * @param {string|null} [options.sceneId]   Defaults to the viewed scene
    * @param {string} [options.module]
+   * @param {string} [options.merge]           Steps with this key pushed in quick succession become one step
    */
-  static push(label, undo, {sceneId, module=HUB_ID}={}) {
+  static push(label, undo, {sceneId, module=HUB_ID, merge}={}) {
     if ( typeof undo !== "function" ) return;
-    this.#steps.push({label, undo, sceneId: sceneId === undefined ? (canvas?.scene?.id ?? null) : sceneId, module, time: Date.now()});
-    if ( this.#steps.length > this.LIMIT ) this.#steps.shift();
+    sceneId = sceneId === undefined ? (canvas?.scene?.id ?? null) : sceneId;
+    const now = Date.now();
+    const last = this.#steps.at(-1);
+    if ( merge && last && (last.merge === merge) && (last.sceneId === sceneId) && ((now - last.time) <= this.MERGE_WINDOW) ) {
+      // One step: undoing it reverses the newest first
+      const earlier = last.undo;
+      last.undo = async () => {
+        await undo();
+        await earlier();
+      };
+      last.count = (last.count ?? 1) + 1;
+      last.label = `${label} (×${last.count})`;
+      last.time = now;
+    }
+    else this.#steps.push({label, undo, sceneId, module, merge, time: now});
+    // Each scene keeps its own steps (a busy scene doesn't push another's out)
+    const ofScene = this.#steps.filter(s => s.sceneId === sceneId);
+    if ( ofScene.length > this.LIMIT ) this.#steps.splice(this.#steps.indexOf(ofScene[0]), 1);
     Hooks.callAll("kostisFlyingPaths.history", this.peek());
   }
 
@@ -151,7 +173,8 @@ export class UndoStack {
     if ( n < 0 ) return 0;
     let done = 0;
     for ( let i = 0; i <= n; i++ ) {
-      const undone = await this.undo();
+      // (One step at a time: a step with nothing left to undo must not pass on to steps older than the one asked for)
+      const undone = await this.undo({chain: false});
       if ( !undone ) break;
       done++;
       if ( undone === step ) break;
@@ -159,22 +182,27 @@ export class UndoStack {
     return done;
   }
 
-  /** Undo the latest step on the viewed scene. Resolves with it (or null). */
-  static async undo() {
+  /**
+   * Undo the latest step on the viewed scene. Resolves with it (or null). A step with nothing left to undo is passed
+   * over for the one before it (unless `chain` is false).
+   */
+  static async undo({chain=true}={}) {
     if ( this.#busy ) return null;
     const step = this.peek();
     if ( !step ) return null;
     this.#steps.splice(this.#steps.lastIndexOf(step), 1);
     this.#busy = true;
+    let result;
     try {
-      await step.undo();
-      ui.notifications?.info(game.i18n.format("KFP.Info.Undone", {label: step.label}));
+      result = await step.undo();
+      if ( result !== false ) ui.notifications?.info(game.i18n.format("KFP.Info.Undone", {label: step.label}));
     } catch(err) {
       console.error(`${HUB_ID} | undo "${step.label}"`, err);
       ui.notifications?.warn(game.i18n.format("KFP.Warn.UndoFailed", {label: step.label}));
     } finally {
       this.#busy = false;
     }
+    if ( (result === false) && chain ) return this.undo();
     Hooks.callAll("kostisFlyingPaths.history", this.peek());
     return step;
   }

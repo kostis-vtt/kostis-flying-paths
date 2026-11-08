@@ -44,13 +44,16 @@ Hooks.once("kostisFlyingPaths.register", kfp => {
     help: () => ({intro: "What it is for", lines: [{how: "Click", what: "does the thing"}],
       actions: [{label: "Do it", run: () => {}}], options: [{label: "Snap", checked: true, onChange: on => {}}]})
   });
-  // (KFP.guide.refresh() redraws the guide when what the tool can do changes)
+  // (KFP.guide.refresh() redraws the guide when what the tool can do changes. A tool in your own scene controls shows
+  // it with KFP.guide.show({name, title, help, control}): it goes when the user leaves that tool)
   kfp.relay.register("my-module.doIt", (payload, user) => { /* runs on the GM; check `user` */ });
 });
 await KFP.relay.call("my-module.doIt", {some: "data"});
 await KFP.storage.upload(KFP.storage.dir("my-module"), "image.webp", blob);
 KFP.history.push("Place 3 orbs", () => scene.deleteEmbeddedDocuments("Token", ids, {[KFP.NO_HISTORY]: true}));
+KFP.history.push("Paint", undo, {merge: "my-brush"});   // quick clicks with the same key: one step
 KFP.selection.tokens();     // the selected tokens (still known after switching to the Kostis's Flying Paths controls)
+KFP.selection.set([token]); // a tool picked a token with the mouse: it is the selection now
 await scene.createEmbeddedDocuments("Token", data, {[KFP.NO_HISTORY]: true});
 ```
 

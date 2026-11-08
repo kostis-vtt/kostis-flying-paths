@@ -23,6 +23,16 @@ export const Selection = {
     return state.ids.map(id => canvas.tokens.get(id)).filter(t => t && !t.destroyed && !t.isPreview && t.isOwner);
   },
 
+  /**
+   * Make these the selected tokens for the family's tools (a tool let the user pick them with the mouse while the
+   * token controls are not in use).
+   * @param {Array<Token|string>} tokens
+   */
+  set(tokens) {
+    state.sceneId = canvas?.scene?.id ?? null;
+    state.ids = (tokens ?? []).map(t => (typeof t === "string" ? t : t?.id)).filter(Boolean);
+  },
+
   /** Ids of the selected tokens. */
   ids() {
     return this.tokens().map(t => t.id);

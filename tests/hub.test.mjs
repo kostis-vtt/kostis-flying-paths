@@ -187,6 +187,19 @@ api.registerTool({name: "kpeTwice", submodule: "kostis-particle-effects", title:
 game.activeTool = "kpeTwice";
 layer._onClickLeft2({interactionData: {origin: {x: 3, y: 4}}});
 ok(clicks.some(c => Array.isArray(c) && c[0] === "double" && c[1] === 3 && c[2] === 4), "double-clicks are routed too");
+{
+  // Two quick clicks on a tool without a double-click: the second is a click too (not lost); quick right-clicks too
+  const heard = [];
+  api.registerTool({name: "kpeQuick", submodule: "kostis-particle-effects", title: "Quick", icon: "x",
+    canvas: {click: () => heard.push("click"), rightClick: () => heard.push("right"), move: () => heard.push("move"),
+      dragStart: () => heard.push("ds"), dragMove: () => heard.push("dm"), dragDrop: () => heard.push("dd")}});
+  game.activeTool = "kpeQuick";
+  layer._onClickLeft({interactionData: {origin: {x: 1, y: 1}}});
+  layer._onClickLeft2({interactionData: {origin: {x: 1, y: 1}}});
+  layer._onClickRight({interactionData: {origin: {x: 1, y: 1}}});
+  layer._onClickRight2({interactionData: {origin: {x: 1, y: 1}}});
+  ok(heard.join() === "click,click,right,right", "quick second clicks and right-clicks reach a tool without double-click handlers");
+}
 game.activeTool = "kfpSelect";
 ok(layer._canDragLeftStart(me, {}) === false, "no drag without a tool that wants it");
 // Each tool hears "activate" and "deactivate" once (entering the controls reaches the layer twice)
@@ -306,6 +319,55 @@ ok(Storage.root() === "my-assets/fx", "a custom asset folder can be configured")
     "clicking a step undoes back to it: that step and every newer one, newest first");
   ok(await api.history.undoTo(listed[0]) === 0, "(a step already undone does nothing)");
   api.history.clear();
+  // A step with nothing left to undo (already undone another way) is passed over for the one before it
+  log.length = 0;
+  api.history.push("kept", () => log.push("kept"));
+  api.history.push("stale", () => false);
+  await api.history.undo();
+  ok(log.join() === "kept" && !api.history.peek(), "a step with nothing left to undo doesn't use up a Ctrl+Z: the one before it is undone");
+  api.history.push("older", () => log.push("older"));
+  api.history.push("asked", () => false);
+  const askedFor = api.history.list()[0];
+  log.length = 0;
+  await api.history.undoTo(askedFor);
+  ok(!log.length && api.history.peek()?.label === "older", "(undoing back to a step never goes past it)");
+  api.history.clear();
+  // Quick brush clicks become one step; each scene keeps its own steps
+  log.length = 0;
+  api.history.push("Paint", () => log.push("p1"), {merge: "brush"});
+  api.history.push("Paint", () => log.push("p2"), {merge: "brush"});
+  api.history.push("Paint", () => log.push("p3"), {merge: "brush"});
+  ok(api.history.list().length === 1 && /×3/.test(api.history.peek().label), "steps pushed in quick succession with the same merge key are one step");
+  await api.history.undo();
+  ok(log.join() === "p3,p2,p1", "(undoing it reverses them all, newest first)");
+  canvas.scene = {id: "S2"};
+  api.history.push("Create walls", () => {});
+  canvas.scene = {id: "S1"};
+  const {UndoStack} = await import(pathToFileURL(ROOT + "scripts/history.js").href);
+  for ( let i = 0; i < UndoStack.LIMIT + 5; i++ ) api.history.push(`step ${i}`, () => {});
+  canvas.scene = {id: "S2"};
+  ok(api.history.peek()?.label === "Create walls", "a busy scene doesn't push another scene's steps out");
+  canvas.scene = {id: "S1"};
+  ok(api.history.list().length === UndoStack.LIMIT, "(each scene keeps its own limit)");
+  api.history.clear();
+  // The guide of another module's tool (its own controls): it goes when the user leaves that tool
+  {
+    const {ToolGuide} = await import(pathToFileURL(ROOT + "scripts/guide.js").href);
+    const draw = {name: "kaaDraw", control: "kaa", title: "Draw", help: {intro: "Draw a path"}};
+    api.guide.show(draw);
+    ui.controls.control = {name: "kaa"};
+    ui.controls.tool = {name: "kaaDraw"};
+    Hooks.callAll("renderSceneControls");
+    ok(ToolGuide.current === draw, "another module's tool can show its guide (kept while that tool is in use)");
+    api.guide.hide({name: "other"});
+    ok(ToolGuide.current === draw, "(hiding another tool's guide leaves it)");
+    ui.controls.tool = {name: "kaaSelect"};
+    Hooks.callAll("renderSceneControls");
+    ok(ToolGuide.current === null, "leaving the tool hides its guide");
+    ok(api.guide.toolclip(draw)?.items[0].paragraph === "Draw a path", "(and its hover card comes from the same guide)");
+    delete ui.controls.control;
+    delete ui.controls.tool;
+  }
   // The History button and the tool guide's hover cards
   const {ToolGuide} = await import(pathToFileURL(ROOT + "scripts/guide.js").href);
   const clip = ToolGuide.toolclip({title: "T", help: () => ({intro: "What it is for", lines: [{how: "Click", what: "does <this>"}]})});

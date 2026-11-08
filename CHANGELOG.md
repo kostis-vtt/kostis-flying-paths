@@ -10,6 +10,15 @@ The module got its own repository at version 1.2.0; the entries before it are su
 - History: a window listing every step that can be undone on the scene; click one to undo back to it (the clock
   button in the controls, `KFP.openHistory()`).
 - Tools can follow the pointer (`canvas.move`), for previews under the cursor.
+- Tools in a module's own scene controls can show the guide too (`KFP.guide.show(tool)`, `hide`, `toolclip`); it goes
+  away by itself when the user leaves that tool.
+- Each scene keeps its own 100 undo steps (a busy scene no longer pushes another's out), and quick series of brush
+  clicks can be one step (`KFP.history.push(label, undo, {merge: key})`).
+- A step whose undo finds nothing left to undo (it returns false: already undone another way) no longer uses up a
+  Ctrl+Z: the step before it is undone instead.
+- A quick second click on a tool without a double-click is a click (it was lost); quick right-clicks all count.
+- Tools can set the selection the family uses (`KFP.selection.set(tokens)`), so a token can be picked with the mouse
+  while these controls are in use.
 
 ## 1.3.0
 

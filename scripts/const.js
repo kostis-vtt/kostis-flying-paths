@@ -2,7 +2,6 @@ export const HUB_ID = "kostis-flying-paths";
 export const HUB_TITLE = "Kostis's Flying Paths";
 export const LAYER_NAME = "kfpHub";
 export const CONTROL_NAME = "kostisFlyingPaths";
-export const SOCKET = `module.${HUB_ID}`;
 
 /** Pass `{[NO_HISTORY]: true}` in a document operation's options to keep it out of the Ctrl+Z history. */
 export const NO_HISTORY = "kfpNoHistory";
