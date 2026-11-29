@@ -182,3 +182,16 @@
 .kfp-history .kfp-history-label { font-weight: 600; }
 .kfp-history footer { display: flex; justify-content: flex-end; }
 
+
+/* Permissions page */
+.kfp-perm { display: flex; flex-direction: column; gap: 8px; padding: 8px; }
+.kfp-perm-scroll { overflow: auto; max-height: 60vh; }
+.kfp-perm-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.kfp-perm-table th, .kfp-perm-table td { padding: 3px 6px; text-align: left; border-bottom: 1px solid var(--kfp-line); white-space: nowrap; }
+.kfp-perm-table thead th { position: sticky; top: 0; background: var(--kfp-bg, rgba(10, 12, 16, 0.9)); }
+.kfp-perm-module th { color: var(--kfp-accent); padding-top: 10px; }
+.kfp-perm-table select { min-width: 110px; }
+.kfp-perm-table select.kfp-perm-yes { border-color: var(--kfp-go); }
+.kfp-perm-table select.kfp-perm-no { border-color: var(--kfp-danger); }
+.kfp-perm-actions { display: flex; justify-content: flex-end; gap: 6px; }
+.kfp-launcher-gm { display: flex; justify-content: flex-end; padding: 0 8px 6px; }

@@ -16,6 +16,7 @@ import {ToolGuide} from "./guide.js";
 import {HistoryPanel} from "./history-panel.js";
 import {Launcher} from "./launcher.js";
 import {Selection} from "./selection.js";
+import {PERMISSIONS_SETTING, Permissions, PermissionsConfig, PermissionsMenu} from "./permissions.js";
 import {Rng, hash32, hashId, mulberry32} from "./math/rng.js";
 import {Perlin, Worley, fbm, ridged, warped} from "./math/noise.js";
 import * as color from "./math/color.js";
@@ -64,7 +65,7 @@ const api = {
   openLauncher: () => Launcher.open(),
   relay: {
     register: (name, handler) => Relay.register(name, handler),
-    call: (name, payload) => Relay.call(name, payload)
+    call: (name, payload, options) => Relay.call(name, payload, options)
   },
   storage: Storage,
   /**
@@ -87,6 +88,19 @@ const api = {
     undoTo: step => UndoStack.undoTo(step),
     clear: sceneId => UndoStack.clear(sceneId)
   },
+  /**
+   * Who may do what: modules register what players can be allowed to do; the GM decides (Permissions page).
+   * @example KFP.permissions.register({id: "my.thing", module: "my-module", label: "Do the thing", default: "PLAYER"})
+   * @example if ( !KFP.can(game.user, "my.thing") ) return;   // and on the GM's side of a request: KFP.permissions.assert(user, "my.thing")
+   */
+  permissions: {
+    register: def => Permissions.register(def),
+    can: (user, id) => Permissions.can(user, id),
+    assert: (user, id) => Permissions.assert(user, id),
+    list: () => Permissions.list(),
+    open: () => PermissionsConfig.open()
+  },
+  can: (user, id) => Permissions.can(user, id),
   math: {Rng, hash32, hashId, mulberry32, Perlin, Worley, fbm, ridged, warped, color}
 };
 
@@ -120,6 +134,19 @@ Hooks.once("init", () => {
     default: ""
   });
 
+  game.settings.register(HUB_ID, PERMISSIONS_SETTING, {
+    scope: "world", config: false, type: Object, default: {},
+    // (What players may do changed: the tools they see follow)
+    onChange: () => {
+      ui.controls?.render?.({reset: true});
+      Hooks.callAll("kostisFlyingPaths.permissions");
+    }
+  });
+  game.settings.registerMenu(HUB_ID, "permissionsMenu", {
+    name: "KFP.Permissions.Menu", label: "KFP.Permissions.MenuLabel", hint: "KFP.Permissions.MenuHint",
+    icon: "fa-solid fa-user-shield", type: PermissionsMenu, restricted: true
+  });
+
   game.keybindings.register(HUB_ID, "openLauncher", {
     name: "KFP.Keybindings.OpenLauncher",
     editable: [],
@@ -131,7 +158,7 @@ Hooks.once("init", () => {
 
   CONFIG.Canvas.layers[LAYER_NAME] = {layerClass: KfpLayer, group: "interface"};
   Relay.listen();
-  foundry.applications.handlebars.loadTemplates([`modules/${HUB_ID}/templates/launcher.hbs`]);
+  foundry.applications.handlebars.loadTemplates([`modules/${HUB_ID}/templates/launcher.hbs`, `modules/${HUB_ID}/templates/permissions.hbs`]);
 });
 
 Hooks.once("setup", () => {

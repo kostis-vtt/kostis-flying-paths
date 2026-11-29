@@ -1,0 +1,40 @@
+<div class="kfp-perm">
+  <p class="kfp-hint">For each thing players can be allowed to do: who may do it (that role and the ones above it), and, for any player, yes or no whatever their role. GMs may always do everything. Nothing changes until you press Save.</p>
+  {{#if empty}}
+  <p class="kfp-muted">No module of the family has anything players can be allowed to do yet.</p>
+  {{else}}
+  <div class="kfp-perm-scroll">
+    <table class="kfp-perm-table">
+      <thead>
+        <tr>
+          <th>{{localize "KFP.Permissions.What"}}</th>
+          <th>{{localize "KFP.Permissions.Who"}}</th>
+          {{#each players}}<th class="kfp-perm-user">{{name}}</th>{{/each}}
+        </tr>
+      </thead>
+      {{#each modules}}
+      <tbody>
+        <tr class="kfp-perm-module"><th colspan="99">{{title}}</th></tr>
+        {{#each caps}}
+        <tr>
+          <td><span data-tooltip="{{localize hint}}">{{localize label}}</span></td>
+          <td><select data-level="{{id}}" aria-label="{{localize label}}: {{localize "KFP.Permissions.Who"}}">{{#each levels}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{localize label}}</option>{{/each}}</select></td>
+          {{#each users}}
+          <td class="kfp-perm-user"><select data-user="{{id}}" data-cap="{{../id}}" class="kfp-perm-{{choice}}" aria-label="{{localize ../label}}">
+            <option value="" {{#unless choice}}selected{{/unless}}>{{localize "KFP.Permissions.AsRole"}}</option>
+            <option value="yes" {{#if (eq choice "yes")}}selected{{/if}}>{{localize "KFP.Permissions.Yes"}}</option>
+            <option value="no" {{#if (eq choice "no")}}selected{{/if}}>{{localize "KFP.Permissions.No"}}</option>
+          </select></td>
+          {{/each}}
+        </tr>
+        {{/each}}
+      </tbody>
+      {{/each}}
+    </table>
+  </div>
+  {{/if}}
+  <footer class="kfp-perm-actions">
+    <button type="button" class="kfp-btn" data-action="reset" data-tooltip="{{localize "KFP.Permissions.ResetHint"}}"><i class="fa-solid fa-rotate-left" inert></i> {{localize "KFP.Permissions.Reset"}}</button>
+    <button type="button" class="kfp-btn kfp-primary" data-action="save"><i class="fa-solid fa-floppy-disk" inert></i> {{localize "KFP.Permissions.Save"}}{{#if dirty}} *{{/if}}</button>
+  </footer>
+</div>

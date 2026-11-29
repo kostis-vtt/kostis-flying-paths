@@ -7,6 +7,11 @@
     </div>
     <span class="kfp-version">v{{version}}</span>
   </header>
+  {{#if isGM}}
+  <div class="kfp-launcher-gm">
+    <button type="button" class="kfp-btn" data-action="permissions" data-tooltip="{{localize "KFP.Permissions.MenuHint"}}"><i class="fa-solid fa-user-shield" inert></i> {{localize "KFP.Permissions.MenuLabel"}}</button>
+  </div>
+  {{/if}}
 
   <div class="kfp-members">
     {{#each members}}

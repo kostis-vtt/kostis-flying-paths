@@ -25,6 +25,10 @@ The family's other modules each have their own manifest URL (see their pages); i
 - **Launcher**: the feather button at the end of the *Kostis's Flying Paths* scene controls, or a keybinding (Configure Controls → *Open Kostis's Flying Paths*). It lists every member, whether it is installed and enabled, and opens each one.
 - **Shared scene controls**: one *Kostis's Flying Paths* group where members add their map tools. Hover a tool to see what it does (Foundry's tool cards).
 - **Tool guides**: while one of the family's map tools is in use, a panel at the bottom of the screen says what every click, drag and right-click does, and has buttons for everything the tool can do, so the mouse alone will do (keys are only shortcuts). Fold it away with its arrow; **Done** puts the tool away (and brings back the window you started it from).
+- **Permissions**: one page where the GM decides what players may do in the family's modules (Configure Settings →
+  Kostis's Flying Paths → *Who may do what*, or the button in the launcher). For each thing a module offers, who may do
+  it by default (players, trusted players and up, assistant GMs and up, or only the GM), and yes or no for any player.
+  GMs may always do everything.
 - **GM relay**: players' clients can ask the GM to do what they may not (create tokens, upload images). Built on Foundry's authenticated user queries.
 - **Asset storage**: generated images go to `worlds/<world>/kostis-flying-paths/` on this server, or to an S3 bucket or The Forge's storage (module settings: where they are saved, the bucket, the folder).
 - **Selection memory**: Foundry deselects your tokens when you switch to another set of controls. The hub remembers the tokens you last selected on the token layer, so the family's tools that act on "the selected token" (casting, auras, patrols for the selected NPCs) still know which one you meant.
@@ -54,6 +58,8 @@ KFP.history.push("Place 3 orbs", () => scene.deleteEmbeddedDocuments("Token", id
 KFP.history.push("Paint", undo, {merge: "my-brush"});   // quick clicks with the same key: one step
 KFP.selection.tokens();     // the selected tokens (still known after switching to the Kostis's Flying Paths controls)
 KFP.selection.set([token]); // a tool picked a token with the mouse: it is the selection now
+KFP.permissions.register({id: "my.thing", module: "my-module", label: "Do the thing", default: "PLAYER"});
+KFP.can(game.user, "my.thing");                // and on the GM's side of a request: KFP.permissions.assert(user, "my.thing")
 await scene.createEmbeddedDocuments("Token", data, {[KFP.NO_HISTORY]: true});
 ```
 

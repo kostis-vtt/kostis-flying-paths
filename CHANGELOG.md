@@ -23,6 +23,11 @@ The module got its own repository at version 1.2.0; the entries before it are su
   used right now. The launcher and History windows stay dark in the light interface theme.
 - The launcher gets out of the way when you open something from it, and only offers what you may open
   (`registerSubmodule({canOpen})`). It no longer fails when opened for the first time.
+- Permissions: one page (Configure Settings, or the launcher) where the GM decides what players may do in the
+  family's modules: for each thing, who may (a role and up, or only the GM), and yes or no for any player. Modules
+  register what can be allowed (`KFP.permissions.register`) and check it (`KFP.can(user, id)`, and
+  `KFP.permissions.assert` on the GM's side of a player's request).
+- A request to the GM can wait longer for work that takes time (`KFP.relay.call(name, payload, {timeout})`).
 - Where generated images are saved: this server, an S3 bucket or The Forge (world settings). Uploads check Foundry's
   upload permission instead of assuming every GM has it.
 - Undo: quick brush clicks merged into one step are each undone on their own, and the step counts as "nothing left"

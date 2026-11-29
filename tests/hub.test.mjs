@@ -120,7 +120,7 @@ globalThis.game = {
   users: {activeGM: me, get: id => (id === "u1" ? me : id === "u2" ? {id: "u2", isGM: false} : null)},
   world: {id: "my-world"},
   modules: {get: id => (id === "kostis-flying-paths" ? moduleObj : id === "kostis-actual-animator" ? {active: true, version: "1.2.0"} : null)},
-  settings: {register: () => {}, get: (m, k) => settings.get(`${m}.${k}`)},
+  settings: {register: () => {}, registerMenu: () => {}, get: (m, k) => settings.get(`${m}.${k}`), set: async (m, k, v) => settings.set(`${m}.${k}`, v)},
   keybindings: {register: () => {}},
   socket: {on: (n, f) => socketHandlers.push(f), emit: (n, msg) => emitted.push(msg)},
   i18n: {localize: k => k},
@@ -184,6 +184,42 @@ ok(fam.length === 3 && fam.find(f => f.id === "kostis-particle-effects").registe
   Launcher.DEFAULT_OPTIONS.actions.openMember.call(L, {}, {closest: () => ({dataset: {member: "kostis-particle-effects"}})});
   await new Promise(r => setTimeout(r, 0));
   ok(!L.rendered && clicks.includes("open"), "opening a member closes the launcher");
+}
+
+// Permissions: modules register what players can be allowed to do; the GM decides per role and per player
+{
+  globalThis.CONST ??= {};
+  CONST.USER_ROLES ??= {NONE: 0, PLAYER: 1, TRUSTED: 2, ASSISTANT: 3, GAMEMASTER: 4};
+  game.i18n.localize ??= k => k;
+  const player = {id: "p1", name: "Ann", isGM: false, role: 1};
+  const trusted = {id: "p2", name: "Bo", isGM: false, role: 2};
+  const gm = {id: "g1", isGM: true, role: 4};
+  const users0 = game.users;
+  game.users = {...users0, get: id => [player, trusted, gm].find(u => u.id === id) ?? null, filter: f => [player, trusted, gm].filter(f)};
+  api.permissions.register({id: "kpe.cast", module: "kostis-particle-effects", label: "Cast effects"});
+  api.permissions.register({id: "kaa.edit", module: "kostis-actual-animator", label: "Draw animations", default: "TRUSTED"});
+  ok(api.can(player, "kpe.cast") && !api.can(player, "kaa.edit") && api.can(trusted, "kaa.edit") && api.can(gm, "anything.unknown"),
+    "each thing has who may do it by default (a role and those above it); GMs may always");
+  ok(!api.can(player, "never.registered"), "(something no module registered: only GMs)");
+  await settings.set("kostis-flying-paths.permissions", {roles: {"kpe.cast": "GAMEMASTER"}, users: {p1: {"kaa.edit": true}}});
+  ok(!api.can(player, "kpe.cast") && !api.can(trusted, "kpe.cast") && api.can(player, "kaa.edit"),
+    "the GM can change who may by default, and say yes (or no) for one player whatever their role");
+  let msg = "";
+  const format0 = game.i18n.format;
+  game.i18n.format = (k, d) => `${k} ${JSON.stringify(d)}`;
+  try { api.permissions.assert(player, "kpe.cast"); } catch(err) { msg = err.message; }
+  game.i18n.format = format0;
+  ok(/KFP.Permissions.Denied/.test(msg), "a request a player may not make is refused with a message they see");
+  const {Permissions, PermissionsConfig} = await imp("permissions.js");
+  game.settings.set = async (m, k, v) => settings.set(`${m}.${k}`, v);
+  const saved = await Permissions.save({roles: {"kpe.cast": "PLAYER", "bogus": "PLAYER", "kaa.edit": "nonsense"}, users: {p2: {"kpe.cast": false, "kaa.edit": "x"}, ghost: {"kpe.cast": true}}});
+  ok(saved.roles["kpe.cast"] === "PLAYER" && !("bogus" in saved.roles) && !("kaa.edit" in saved.roles)
+    && saved.users.p2["kpe.cast"] === false && !("kaa.edit" in saved.users.p2) && !saved.users.ghost, "only real choices for real players are saved");
+  const ctx = await PermissionsConfig.prototype._prepareContext.call(new PermissionsConfig(), {});
+  const castRow = ctx.modules.flatMap(m => m.caps).find(c => c.id === "kpe.cast");
+  ok(ctx.players.length === 2 && castRow.levels.find(l => l.selected).value === "PLAYER" && castRow.users.find(u => u.id === "p2").choice === "no",
+    "the page lists every player, with each thing's default and their own answers");
+  game.users = users0;
 }
 
 // Input routing

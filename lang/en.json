@@ -37,6 +37,28 @@
     },
     "Toolclip": {
       "History": "Opens the list of steps the Kostis's Flying Paths modules can undo on this scene. Click a step to undo back to it."
+    },
+    "Permissions": {
+      "Title": "Kostis's Flying Paths: what players may do",
+      "Menu": "Permissions",
+      "MenuLabel": "Who may do what",
+      "MenuHint": "For each thing players can be allowed to do in the family's modules: which roles may, and yes or no for any player.",
+      "What": "What",
+      "Who": "Who may",
+      "AsRole": "As their role",
+      "Yes": "Yes",
+      "No": "No",
+      "Level": {
+        "Player": "Players (everyone)",
+        "Trusted": "Trusted players and up",
+        "Assistant": "Assistant GMs and up",
+        "GM": "Only the GM"
+      },
+      "Save": "Save",
+      "Reset": "Back to the defaults",
+      "ResetHint": "Each thing as its module has it, and no player answers (press Save to keep it)",
+      "Saved": "Permissions saved.",
+      "Denied": "You may not do that in this world ({what}). The GM decides who may in Kostis's Flying Paths' permissions."
     }
   }
 }
