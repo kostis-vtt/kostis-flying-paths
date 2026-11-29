@@ -11,7 +11,8 @@ export class Launcher extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static DEFAULT_OPTIONS = {
     id: "kfp-launcher",
-    classes: ["kfp-app", "kfp-launcher"],
+    // (Always dark: the family's colours are made for it, whatever the interface theme)
+    classes: ["themed", "theme-dark", "kfp-app", "kfp-launcher"],
     window: {title: HUB_TITLE, icon: "fa-solid fa-feather-pointed", resizable: true},
     position: {width: 640, height: "auto"},
     actions: {
@@ -27,8 +28,8 @@ export class Launcher extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static open() {
     this.#instance ??= new this();
+    // (A forced render brings it to the front; bringToFront before it is drawn would throw)
     this.#instance.render({force: true});
-    this.#instance.bringToFront?.();
     return this.#instance;
   }
 
@@ -36,7 +37,8 @@ export class Launcher extends HandlebarsApplicationMixin(ApplicationV2) {
   async _prepareContext(_options) {
     const members = Registry.family().map(m => ({
       ...m,
-      canOpen: m.active && (typeof m.open === "function"),
+      // (A member says who may open it: a window only the GM can use isn't offered to players)
+      canOpen: m.active && (typeof m.open === "function") && ((typeof m.canOpen !== "function") || !!m.canOpen()),
       // Index into the member's full list (the click handler looks it up there); some actions are GM-only
       actions: (m.actions ?? []).map((a, i) => ({index: i, label: a.label, icon: a.icon, show: !a.visible || a.visible()}))
         .filter(a => a.show),
@@ -57,15 +59,20 @@ export class Launcher extends HandlebarsApplicationMixin(ApplicationV2) {
     Launcher.#instance = null;
   }
 
+  /** Open a member (the launcher steps out of the way: the member's window or map tool takes over). */
   static #onOpen(_event, target) {
     const def = Registry.submodules.get(target.closest("[data-member]").dataset.member);
+    if ( typeof def?.canOpen === "function" && !def.canOpen() ) return;
+    this.close();
     def?.open?.();
   }
 
   static #onAction(_event, target) {
     const def = Registry.submodules.get(target.closest("[data-member]").dataset.member);
     const action = def?.actions?.[Number(target.dataset.index)];
-    if ( action && (!action.visible || action.visible()) ) action.run?.();
+    if ( !action || (action.visible && !action.visible()) ) return;
+    this.close();
+    action.run?.();
   }
 
   static #onManage() {

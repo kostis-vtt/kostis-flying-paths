@@ -94,6 +94,23 @@ Hooks.once("init", () => {
   game.modules.get(HUB_ID).api = api;
   globalThis.KFP = api;
 
+  game.settings.register(HUB_ID, "assetSource", {
+    name: "KFP.Settings.AssetSource.Name",
+    hint: "KFP.Settings.AssetSource.Hint",
+    scope: "world",
+    config: true,
+    type: String,
+    choices: {data: "KFP.Settings.AssetSource.Data", s3: "KFP.Settings.AssetSource.S3", forgevtt: "KFP.Settings.AssetSource.Forge"},
+    default: "data"
+  });
+  game.settings.register(HUB_ID, "assetBucket", {
+    name: "KFP.Settings.AssetBucket.Name",
+    hint: "KFP.Settings.AssetBucket.Hint",
+    scope: "world",
+    config: true,
+    type: String,
+    default: ""
+  });
   game.settings.register(HUB_ID, "assetFolder", {
     name: "KFP.Settings.AssetFolder.Name",
     hint: "KFP.Settings.AssetFolder.Hint",

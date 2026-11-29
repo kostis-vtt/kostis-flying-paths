@@ -21,7 +21,8 @@ export class HistoryPanel extends ApplicationV2 {
 
   static DEFAULT_OPTIONS = {
     id: "kfp-history",
-    classes: ["kfp-app", "kfp-history"],
+    // (Always dark: the family's colours are made for it, whatever the interface theme)
+    classes: ["themed", "theme-dark", "kfp-app", "kfp-history"],
     window: {title: `${HUB_TITLE}: History`, icon: "fa-solid fa-clock-rotate-left", resizable: true},
     position: {width: 380, height: 460},
     actions: {

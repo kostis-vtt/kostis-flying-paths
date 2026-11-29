@@ -11,6 +11,7 @@ import {FAMILY} from "./const.js";
  * @property {string} [color]
  * @property {string} [blurb]
  * @property {Function} [open]        Opens the module's main window
+ * @property {() => boolean} [canOpen]  Whether this user may open it (the launcher offers Open only then)
  * @property {{label:string, icon:string, run:Function, visible?:Function}[]} [actions]   Extra launcher buttons
  *                                       (`visible()` false hides one, e.g. for players)
  */

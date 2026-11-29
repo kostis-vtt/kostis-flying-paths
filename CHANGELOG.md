@@ -19,6 +19,14 @@ The module got its own repository at version 1.2.0; the entries before it are su
 - A quick second click on a tool without a double-click is a click (it was lost); quick right-clicks all count.
 - Tools can set the selection the family uses (`KFP.selection.set(tokens)`), so a token can be picked with the mouse
   while these controls are in use.
+- The guide sits above open windows, and its buttons show which is the main one, which are risky and which can't be
+  used right now. The launcher and History windows stay dark in the light interface theme.
+- The launcher gets out of the way when you open something from it, and only offers what you may open
+  (`registerSubmodule({canOpen})`). It no longer fails when opened for the first time.
+- Where generated images are saved: this server, an S3 bucket or The Forge (world settings). Uploads check Foundry's
+  upload permission instead of assuming every GM has it.
+- Undo: quick brush clicks merged into one step are each undone on their own, and the step counts as "nothing left"
+  only if none of them did anything. The patches to Foundry's undo go through libWrapper when it is active.
 
 ## 1.3.0
 

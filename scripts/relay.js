@@ -34,8 +34,10 @@ export class Relay {
    * Run a handler on the active GM (directly, when that is us) and resolve with its result.
    * @param {string} name
    * @param {any} payload     Must be JSON-serializable
+   * @param {object} [options]
+   * @param {number} [options.timeout]   How long to wait for the GM (ms; 15 s unless the work takes longer)
    */
-  static async call(name, payload) {
+  static async call(name, payload, {timeout=TIMEOUT}={}) {
     const gm = game.users.activeGM;
     if ( !gm ) throw new Error(game.i18n.localize("KFP.Error.NoGM"));
     if ( gm.isSelf ) {
@@ -43,6 +45,6 @@ export class Relay {
       if ( !handler ) throw new Error(`${HUB_ID} | no relay handler "${name}"`);
       return handler(payload, game.user);
     }
-    return gm.query(QUERY, {name, payload}, {timeout: TIMEOUT});
+    return gm.query(QUERY, {name, payload}, {timeout});
   }
 }

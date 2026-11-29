@@ -9,6 +9,17 @@
       "AssetFolder": {
         "Name": "Folder for generated assets",
         "Hint": "Where generated images (procedural orbs, particles, previews) are saved, relative to the Data folder. Leave empty to use worlds/<this world>/kostis-flying-paths."
+      },
+      "AssetSource": {
+        "Name": "Where generated images are saved",
+        "Hint": "Particle images and previews the family makes are uploaded here: this server's data folder, an S3 bucket, or The Forge's storage.",
+        "Data": "This server's data folder",
+        "S3": "Amazon S3 (set the bucket below)",
+        "Forge": "The Forge"
+      },
+      "AssetBucket": {
+        "Name": "S3 bucket",
+        "Hint": "The bucket to save to, when images are saved to Amazon S3."
       }
     },
     "Keybindings": {

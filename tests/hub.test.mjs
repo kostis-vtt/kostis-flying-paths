@@ -102,7 +102,7 @@ globalThis.foundry = {
     }
   }},
   applications: {
-    api: {ApplicationV2: class { render() { this.rendered = true; return this; } _onClose() {} }, HandlebarsApplicationMixin: B => class extends B {}},
+    api: {ApplicationV2: class { render() { this.rendered = true; return this; } async close(o = {}) { this.rendered = false; this._onClose(o); return this; } _onClose() {} }, HandlebarsApplicationMixin: B => class extends B {}},
     handlebars: {loadTemplates: () => {}},
     apps: {FilePicker: {implementation: {
       calls: [],
@@ -171,6 +171,20 @@ ok(clicks.includes("studio"), "button tools run their handler");
 const fam = (await imp("registry.js")).Registry.family();
 ok(fam.length === 3 && fam.find(f => f.id === "kostis-particle-effects").registered && fam.find(f => f.id === "kostis-actual-animator").active
   && fam.find(f => f.id === "kostis-auto-patrol").installed === false, "the launcher knows the whole family and its state");
+
+// The launcher: a member's Open only for those who may open it; opening steps the launcher out of the way
+{
+  const {Launcher} = await imp("launcher.js");
+  api.registerSubmodule({id: "kostis-auto-patrol", open: () => clicks.push("planner"), canOpen: () => false});
+  const ctx = await Launcher.prototype._prepareContext.call({}, {});
+  const patrol = ctx.members.find(m => m.id === "kostis-auto-patrol");
+  ok(patrol && !patrol.canOpen, "a member that this user can't open isn't offered (a GM-only window for a player)");
+  const L = Launcher.open();
+  L.rendered = true;
+  Launcher.DEFAULT_OPTIONS.actions.openMember.call(L, {}, {closest: () => ({dataset: {member: "kostis-particle-effects"}})});
+  await new Promise(r => setTimeout(r, 0));
+  ok(!L.rendered && clicks.includes("open"), "opening a member closes the launcher");
+}
 
 // Input routing
 const layer = new KfpLayer();
@@ -340,6 +354,20 @@ ok(Storage.root() === "my-assets/fx", "a custom asset folder can be configured")
   ok(api.history.list().length === 1 && /×3/.test(api.history.peek().label), "steps pushed in quick succession with the same merge key are one step");
   await api.history.undo();
   ok(log.join() === "p3,p2,p1", "(undoing it reverses them all, newest first)");
+  log.length = 0;
+  api.history.push("before", () => log.push("before"));
+  api.history.push("Paint", () => false, {merge: "brush"});
+  api.history.push("Paint", () => false, {merge: "brush"});
+  await api.history.undo();
+  ok(log.join() === "before", "a merged step with nothing left in any part passes Ctrl+Z on to the step before it");
+  api.history.push("Paint", () => { throw new Error("boom"); }, {merge: "brush"});
+  api.history.push("Paint", () => log.push("second"), {merge: "brush"});
+  const errs0 = console.error;
+  console.error = () => {};
+  await api.history.undo();
+  console.error = errs0;
+  ok(log.includes("second"), "(one part failing doesn't lose the others)");
+  api.history.clear();
   canvas.scene = {id: "S2"};
   api.history.push("Create walls", () => {});
   canvas.scene = {id: "S1"};

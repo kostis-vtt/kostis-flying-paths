@@ -82,7 +82,8 @@ export class ToolGuide {
     if ( !this.#el ) {
       this.#el = document.createElement("section");
       this.#el.id = "kfp-guide";
-      this.#el.className = "kfp-guide themed theme-dark";
+      // (kfp-app: the family's button styles)
+      this.#el.className = "kfp-guide kfp-app themed theme-dark";
       this.#el.addEventListener("click", event => this.#onClick(event));
       this.#el.addEventListener("change", event => this.#onChange(event));
       document.body.append(this.#el);

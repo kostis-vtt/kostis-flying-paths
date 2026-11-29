@@ -154,7 +154,8 @@
 
 /* The tool guide: what each click does, with buttons for everything (bottom of the screen, while a map tool is in use) */
 #kfp-guide {
-  position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 60; width: min(560px, calc(100vw - 32px));
+  /* Above windows (which start at 100 and rise as they come to the front), below Foundry's tooltips */
+  position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 1000; width: min(560px, calc(100vw - 32px));
   background: rgba(20, 18, 28, 0.94); color: #eee; border: 1px solid rgba(180, 108, 255, 0.55); border-radius: 10px;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55); font-size: 13px; pointer-events: auto;
 }

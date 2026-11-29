@@ -12,24 +12,42 @@ import {HUB_ID, NO_HISTORY} from "./const.js";
 
 const patched = new WeakSet();
 
+/**
+ * Patch a method: through libWrapper when it is active (other modules' wrappers stay in their order), else by hand.
+ * `fn(wrapped, ...args)` runs in place of the method, as `this`.
+ */
+function patchMethod(path, owner, name, fn) {
+  if ( path && globalThis.libWrapper && game.modules?.get("lib-wrapper")?.active ) {
+    try {
+      libWrapper.register(HUB_ID, path, fn, "MIXED");
+      return;
+    } catch(err) {
+      console.warn(`${HUB_ID} | could not wrap ${path} with libWrapper, patching it directly`, err);
+    }
+  }
+  const original = owner[name];
+  owner[name] = function(...args) {
+    return fn.call(this, (...a) => original.apply(this, a), ...args);
+  };
+}
+
 /** When each entry of a layer's own history was recorded (kept in step with layer.history). */
 const TIMES = Symbol("kfpHistoryTimes");
 
 /** Layers whose storeHistory calls super.storeHistory (RegionLayer) go through two guards: only the outer one counts. */
 let depth = 0;
 
-function guard(proto) {
+function guard(proto, path=null) {
   if ( !proto || patched.has(proto) || !Object.hasOwn(proto, "storeHistory") ) return;
-  const original = proto.storeHistory;
-  proto.storeHistory = function(type, data, options) {
+  patchMethod(path, proto, "storeHistory", function(wrapped, type, data, options) {
     if ( options?.[NO_HISTORY] ) return;
-    if ( depth ) return original.call(this, type, data, options);
+    if ( depth ) return wrapped(type, data, options);
     const n0 = this.history?.length ?? 0;
     const before = this.history?.at(-1);
     let result;
     depth++;
     try {
-      result = original.call(this, type, data, options);
+      result = wrapped(type, data, options);
     } finally {
       depth--;
     }
@@ -41,7 +59,7 @@ function guard(proto) {
       times.push(Date.now());
     }
     return result;
-  };
+  });
   patched.add(proto);
 }
 
@@ -55,37 +73,40 @@ function lastOwnTime(layer) {
 }
 
 /** Install the guard on every layer class that keeps its own storeHistory. */
+let undoPatched = false;
+
 export function guardHistory() {
   const layers = foundry.canvas.layers;
-  guard(layers.PlaceablesLayer?.prototype);
-  for ( const cfg of Object.values(CONFIG.Canvas.layers) ) {
+  guard(layers.PlaceablesLayer?.prototype, "foundry.canvas.layers.PlaceablesLayer.prototype.storeHistory");
+  for ( const [key, cfg] of Object.entries(CONFIG.Canvas.layers) ) {
     let proto = cfg?.layerClass?.prototype;
+    // (libWrapper needs a path: the configured class has one, the classes it extends are patched directly)
+    let path = `CONFIG.Canvas.layers.${key}.layerClass.prototype.storeHistory`;
     while ( proto && (proto !== Object.prototype) ) {
-      guard(proto);
+      guard(proto, path);
       proto = Object.getPrototypeOf(proto);
+      path = null;
     }
   }
   // Ctrl+Z on a placeables layer undoes whichever is newer: its own latest edit or the family's latest step
   const P = layers.PlaceablesLayer?.prototype;
-  if ( P && !patched.has(P._onUndoKey) ) {
-    const original = P._onUndoKey;
-    P._onUndoKey = function(event) {
+  if ( P && !undoPatched ) {
+    undoPatched = true;
+    patchMethod("foundry.canvas.layers.PlaceablesLayer.prototype._onUndoKey", P, "_onUndoKey", function(wrapped, event) {
       const step = UndoStack.peek();
       if ( step && (step.time >= lastOwnTime(this)) ) {
         UndoStack.undo();
         return true;
       }
-      return original.call(this, event);
-    };
-    patched.add(P._onUndoKey);
-    const originalUndo = P.undoHistory;
-    P.undoHistory = async function(...args) {
+      return wrapped(event);
+    });
+    patchMethod("foundry.canvas.layers.PlaceablesLayer.prototype.undoHistory", P, "undoHistory", async function(wrapped, ...args) {
       const n = this.history?.length ?? 0;
-      const result = await originalUndo.apply(this, args);
+      const result = await wrapped(...args);
       const times = this[TIMES];
       if ( times && (this.history.length < n) ) times.length = Math.min(times.length, this.history.length);
       return result;
-    };
+    });
   }
 }
 
@@ -126,11 +147,22 @@ export class UndoStack {
     const now = Date.now();
     const last = this.#steps.at(-1);
     if ( merge && last && (last.merge === merge) && (last.sceneId === sceneId) && ((now - last.time) <= this.MERGE_WINDOW) ) {
-      // One step: undoing it reverses the newest first
+      // One step: undoing it reverses the newest first. Each part on its own (one that fails doesn't lose the rest);
+      // the step had nothing left to undo only if none of its parts had
       const earlier = last.undo;
       last.undo = async () => {
-        await undo();
-        await earlier();
+        let any = false;
+        let error = null;
+        for ( const part of [undo, earlier] ) {
+          try {
+            if ( (await part()) !== false ) any = true;
+          } catch(err) {
+            error ??= err;
+            any = true;
+          }
+        }
+        if ( error ) throw error;
+        return any ? undefined : false;
       };
       last.count = (last.count ?? 1) + 1;
       last.label = `${label} (×${last.count})`;
