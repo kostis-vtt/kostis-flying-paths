@@ -38,6 +38,11 @@ export class KfpLayer extends foundry.canvas.layers.InteractionLayer {
       }
       tools[t.name] = tool;
     }
+    tools.kfpManual = {
+      name: "kfpManual", order: 998, title: "KFP.Tools.Manual", icon: "fa-solid fa-circle-question", button: true,
+      toolclip: {heading: "KFP.Tools.Manual", items: [{paragraph: "KFP.Manual.SearchHint"}]},
+      onChange: () => game.modules.get("kostis-flying-paths").api.manual.open()
+    };
     tools.kfpHistory = {
       name: "kfpHistory", order: 999, title: "KFP.Tools.History", icon: "fa-solid fa-clock-rotate-left", button: true,
       toolclip: {heading: "KFP.Tools.History", items: [{paragraph: "KFP.Toolclip.History"}]},

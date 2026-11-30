@@ -17,6 +17,7 @@ import {HistoryPanel} from "./history-panel.js";
 import {Launcher} from "./launcher.js";
 import {Selection} from "./selection.js";
 import {PERMISSIONS_SETTING, Permissions, PermissionsConfig, PermissionsMenu} from "./permissions.js";
+import {Manual, ManualWindow} from "./manual.js";
 import {Rng, hash32, hashId, mulberry32} from "./math/rng.js";
 import {Perlin, Worley, fbm, ridged, warped} from "./math/noise.js";
 import * as color from "./math/color.js";
@@ -101,6 +102,15 @@ const api = {
     open: () => PermissionsConfig.open()
   },
   can: (user, id) => Permissions.can(user, id),
+  /**
+   * The guide: a chapter per member, searchable. Members register their chapter; open it at a section.
+   * @example KFP.manual.register({module: "my-module", title: "My module", sections: [{id: "start", title: "Start", file: "start.html"}]})
+   * @example KFP.manual.open({module: "my-module", section: "start"})
+   */
+  manual: {
+    register: def => Manual.register(def),
+    open: (options={}) => ManualWindow.open(options)
+  },
   math: {Rng, hash32, hashId, mulberry32, Perlin, Worley, fbm, ridged, warped, color}
 };
 
@@ -158,7 +168,21 @@ Hooks.once("init", () => {
 
   CONFIG.Canvas.layers[LAYER_NAME] = {layerClass: KfpLayer, group: "interface"};
   Relay.listen();
-  foundry.applications.handlebars.loadTemplates([`modules/${HUB_ID}/templates/launcher.hbs`, `modules/${HUB_ID}/templates/permissions.hbs`]);
+  foundry.applications.handlebars.loadTemplates([`modules/${HUB_ID}/templates/launcher.hbs`, `modules/${HUB_ID}/templates/permissions.hbs`,
+    `modules/${HUB_ID}/templates/manual.hbs`]);
+  // The hub's own chapter of the guide (members add theirs in kostisFlyingPaths.register)
+  Manual.register({
+    module: HUB_ID, title: "KFP.Manual.Hub.Title", icon: "fa-solid fa-feather-pointed", order: 0,
+    sections: [
+      {id: "start", title: "KFP.Manual.Hub.Start", file: "start.html"},
+      {id: "controls", title: "KFP.Manual.Hub.Controls", file: "controls.html"},
+      {id: "undo", title: "KFP.Manual.Hub.Undo", file: "undo.html"},
+      {id: "permissions", title: "KFP.Manual.Hub.Permissions", file: "permissions.html"},
+      {id: "launcher", title: "KFP.Manual.Hub.Launcher", file: "launcher.html"},
+      {id: "settings", title: "KFP.Manual.Hub.Settings", file: "settings.html"},
+      {id: "trouble", title: "KFP.Manual.Hub.Trouble", file: "trouble.html"}
+    ]
+  });
 });
 
 Hooks.once("setup", () => {

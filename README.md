@@ -24,6 +24,7 @@ The family's other modules each have their own manifest URL (see their pages); i
 
 - **Launcher**: the feather button at the end of the *Kostis's Flying Paths* scene controls, or a keybinding (Configure Controls → *Open Kostis's Flying Paths*). It lists every member, whether it is installed and enabled, and opens each one.
 - **Shared scene controls**: one *Kostis's Flying Paths* group where members add their map tools. Hover a tool to see what it does (Foundry's tool cards).
+- **The guide**: a searchable manual for the whole family (the ? button in the controls, the launcher, or any tool's guide). Each module's chapter opens once it is installed; search with the box at its top or Ctrl+F.
 - **Tool guides**: while one of the family's map tools is in use, a panel at the bottom of the screen says what every click, drag and right-click does, and has buttons for everything the tool can do, so the mouse alone will do (keys are only shortcuts). Fold it away with its arrow; **Done** puts the tool away (and brings back the window you started it from).
 - **Permissions**: one page where the GM decides what players may do in the family's modules (Configure Settings →
   Kostis's Flying Paths → *Who may do what*, or the button in the launcher). For each thing a module offers, who may do

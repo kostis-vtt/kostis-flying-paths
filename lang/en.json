@@ -3,7 +3,8 @@
     "Tools": {
       "Select": "Select",
       "Launcher": "Kostis's Flying Paths: all modules",
-      "History": "History: everything you can undo, newest first (click a step to undo back to it)"
+      "History": "History: everything you can undo, newest first (click a step to undo back to it)",
+      "Manual": "Guide: how everything works (searchable)"
     },
     "Settings": {
       "AssetFolder": {
@@ -59,6 +60,34 @@
       "ResetHint": "Each thing as its module has it, and no player answers (press Save to keep it)",
       "Saved": "Permissions saved.",
       "Denied": "You may not do that in this world ({what}). The GM decides who may in Kostis's Flying Paths' permissions."
+    },
+    "Manual": {
+      "Title": "Kostis's Flying Paths: guide",
+      "Open": "Guide (?)",
+      "SearchHint": "Search the guide (Ctrl+F)",
+      "Sections": "sections",
+      "Prev": "Previous match",
+      "Next": "Next match (Enter)",
+      "Clear": "Clear the search",
+      "Found": "Found in",
+      "NothingFound": "Nothing in the guide mentions that.",
+      "NotInstalled": "Not installed: its chapter opens once it is.",
+      "Disabled": "Installed but not enabled in this world: enable it to read its chapter.",
+      "TooOld": "Its version has no guide yet: update it.",
+      "Manage": "Manage modules",
+      "Missing": "This page isn't there (the module may be older than this guide).",
+      "Empty": "Pick a section on the left.",
+      "Hub": {
+        "Title": "Kostis's Flying Paths (start here)",
+        "Start": "Start here",
+        "Controls": "The controls and tool guides",
+        "Undo": "Undo and History",
+        "Permissions": "What players may do",
+        "Launcher": "The launcher",
+        "Settings": "Settings and storage",
+        "Trouble": "When something doesn't work"
+      },
+      "ThisTool": "How this tool works (the guide)"
     }
   }
 }

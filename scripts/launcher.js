@@ -19,7 +19,8 @@ export class Launcher extends HandlebarsApplicationMixin(ApplicationV2) {
       openMember: Launcher.#onOpen,
       runAction: Launcher.#onAction,
       manageModules: Launcher.#onManage,
-      permissions: Launcher.#onPermissions
+      permissions: Launcher.#onPermissions,
+      manual: Launcher.#onManual
     }
   };
 
@@ -74,6 +75,11 @@ export class Launcher extends HandlebarsApplicationMixin(ApplicationV2) {
     if ( !action || (action.visible && !action.visible()) ) return;
     this.close();
     action.run?.();
+  }
+
+  static #onManual() {
+    this.close();
+    game.modules.get(HUB_ID)?.api?.manual?.open();
   }
 
   static #onPermissions() {

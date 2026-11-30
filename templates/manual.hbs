@@ -1,0 +1,55 @@
+<div class="kfp-manual-root">
+  <header class="kfp-manual-search">
+    <i class="fa-solid fa-magnifying-glass" inert></i>
+    <input type="search" name="search" value="{{query}}" placeholder="{{localize "KFP.Manual.SearchHint"}}" aria-label="{{localize "KFP.Manual.SearchHint"}}">
+    {{#if searching}}<span class="kfp-muted kfp-manual-count">{{count}} {{localize "KFP.Manual.Sections"}}</span>{{/if}}
+    <button type="button" class="kfp-icon-btn" data-action="prev" data-tooltip="{{localize "KFP.Manual.Prev"}}" aria-label="{{localize "KFP.Manual.Prev"}}" {{#unless searching}}disabled{{/unless}}><i class="fa-solid fa-chevron-up" inert></i></button>
+    <button type="button" class="kfp-icon-btn" data-action="next" data-tooltip="{{localize "KFP.Manual.Next"}}" aria-label="{{localize "KFP.Manual.Next"}}" {{#unless searching}}disabled{{/unless}}><i class="fa-solid fa-chevron-down" inert></i></button>
+    {{#if searching}}<button type="button" class="kfp-icon-btn" data-action="clear" data-tooltip="{{localize "KFP.Manual.Clear"}}" aria-label="{{localize "KFP.Manual.Clear"}}"><i class="fa-solid fa-xmark" inert></i></button>{{/if}}
+  </header>
+  <div class="kfp-manual-main">
+    <nav class="kfp-manual-toc">
+      {{#if searching}}
+      <h4>{{localize "KFP.Manual.Found"}}</h4>
+      {{#each results}}
+      <button type="button" class="kfp-manual-result {{#if current}}active{{/if}}" data-action="result" data-n="{{n}}">
+        <strong>{{title}}</strong> <span class="kfp-muted">{{chapter}} · {{matches}}</span>
+        <span class="kfp-manual-snippet">{{snippet}}</span>
+      </button>
+      {{else}}
+      <p class="kfp-muted">{{localize "KFP.Manual.NothingFound"}}</p>
+      {{/each}}
+      <hr>
+      {{/if}}
+      {{#each chapters}}
+      <section class="kfp-manual-chapter {{#if current}}open{{/if}}">
+        <h4><i class="{{icon}}" inert></i> {{title}}</h4>
+        {{#each sections}}
+        <button type="button" class="kfp-manual-link {{#if current}}active{{/if}}" data-action="section" data-module="{{../module}}" data-section="{{id}}">{{title}}</button>
+        {{/each}}
+      </section>
+      {{/each}}
+      {{#each locked}}
+      <section class="kfp-manual-chapter kfp-manual-locked" data-tooltip="{{blurb}}">
+        <h4><i class="fa-solid fa-lock" inert></i> {{title}}</h4>
+        <p class="kfp-muted">{{status}}</p>
+        {{#if @root.isGM}}<button type="button" class="kfp-btn kfp-small" data-action="manage"><i class="fa-solid fa-plug" inert></i> {{localize "KFP.Manual.Manage"}}</button>{{/if}}
+      </section>
+      {{/each}}
+    </nav>
+    <article class="kfp-manual-page">
+      {{#if title}}
+      <p class="kfp-muted kfp-manual-crumb">{{chapterTitle}}</p>
+      <h2>{{title}}</h2>
+      <div class="kfp-manual-body">{{{page}}}</div>
+      <footer class="kfp-manual-nav">
+        {{#if prev}}<button type="button" class="kfp-btn kfp-small" data-action="neighbour" data-module="{{prev.module}}" data-section="{{prev.id}}"><i class="fa-solid fa-arrow-left" inert></i> {{prev.title}}</button>{{/if}}
+        <span class="kfp-manual-spacer"></span>
+        {{#if next}}<button type="button" class="kfp-btn kfp-small" data-action="neighbour" data-module="{{next.module}}" data-section="{{next.id}}">{{next.title}} <i class="fa-solid fa-arrow-right" inert></i></button>{{/if}}
+      </footer>
+      {{else}}
+      <p class="kfp-muted">{{localize "KFP.Manual.Empty"}}</p>
+      {{/if}}
+    </article>
+  </div>
+</div>

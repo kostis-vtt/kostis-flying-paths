@@ -105,6 +105,7 @@ export class ToolGuide {
         ${help.icon ? `<i class="${esc(help.icon)}" inert></i>` : ""}<strong>${esc(help.title ?? this.#tool?.title ?? "")}</strong>
         ${help.status ? `<span class="kfp-guide-status">${esc(help.status)}</span>` : ""}
         <span class="kfp-guide-spacer"></span>
+        <button type="button" class="kfp-icon-btn" data-guide-manual data-tooltip="${esc(game.i18n?.localize?.("KFP.Manual.ThisTool") ?? "How this tool works (the guide)")}" aria-label="?"><i class="fa-solid fa-circle-question" inert></i></button>
         <button type="button" class="kfp-icon-btn" data-guide-fold data-tooltip="${isFolded ? "Show the instructions" : "Fold the instructions away"}">
           <i class="fa-solid ${isFolded ? "fa-chevron-up" : "fa-chevron-down"}" inert></i></button>
         <button type="button" class="kfp-btn kfp-small" data-guide-done data-tooltip="Put this tool away (the selection tool)">
@@ -123,6 +124,13 @@ export class ToolGuide {
     if ( el.hasAttribute("data-guide-fold") ) {
       setFolded(!folded());
       return this.refresh();
+    }
+    if ( el.hasAttribute("data-guide-manual") ) {
+      // (The tool's own section of the guide, else its module's chapter)
+      const tool = this.#tool;
+      const at = tool?.manual ?? {module: tool?.submodule ?? null};
+      game.modules.get(HUB_ID)?.api?.manual?.open(at.module ? at : {});
+      return;
     }
     if ( el.hasAttribute("data-guide-done") ) {
       const tool = this.#tool;

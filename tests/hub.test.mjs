@@ -222,6 +222,31 @@ ok(fam.length === 3 && fam.find(f => f.id === "kostis-particle-effects").registe
   game.users = users0;
 }
 
+// The guide: chapters per member (locked until installed and enabled), pages in the user's language, search
+{
+  const M = await imp("manual.js");
+  ok(M.findAll("Place a Particle, then place another", "place").length === 2 && M.findAll("café", "cafe").length === 1
+    && !M.findAll("abc", "  ").length, "search finds every match (case and accents ignored)");
+  ok(M.plainText("<h3>Title</h3><p>Some &amp; <b>text</b></p>") === "Title Some & text" && /^…/.test(M.snippet("x".repeat(200) + "word" + "y".repeat(200), 200, 4)),
+    "(it searches the words, not the markup, and shows a few words round each match)");
+  const fetched = [];
+  const fetch0 = globalThis.fetch;
+  globalThis.fetch = async url => { fetched.push(url); return /\/fr\//.test(url) ? {ok: false} : {ok: true, text: async () => `<p>page ${url}</p>`}; };
+  game.i18n.lang = "fr";
+  foundry.utils.getRoute ??= u => `/${u}`;
+  const html = await M.Manual.page("kostis-flying-paths", {id: "start", file: "start.html"});
+  ok(/manual\/en\/start\.html/.test(html) && fetched.some(u => /manual\/fr\//.test(u)), "a page is read in the user's language, else in English");
+  globalThis.fetch = fetch0;
+  game.i18n.lang = "en";
+  const mods0 = game.modules;
+  game.modules = {get: id => (id === "kostis-particle-effects" ? {active: true} : (id === "kostis-auto-patrol" ? {active: false} : null))};
+  M.Manual.register({module: "kostis-particle-effects", title: "Particles", sections: [{id: "a", title: "A", html: "<p>hello</p>"}]});
+  const locked = M.Manual.locked().map(l => l.id);
+  ok(M.Manual.open("kostis-particle-effects") && locked.includes("kostis-actual-animator") && locked.includes("kostis-auto-patrol") && !locked.includes("kostis-particle-effects"),
+    "a module's chapter opens once it is installed and enabled; the others are shown locked");
+  game.modules = mods0;
+}
+
 // Input routing
 const layer = new KfpLayer();
 layer.activate();

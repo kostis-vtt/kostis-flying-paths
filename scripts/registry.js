@@ -32,6 +32,7 @@ import {FAMILY} from "./const.js";
  *                                    dragStart, dragMove, dragDrop, dragCancel, move (the pointer moved), activate,
  *                                    deactivate (each gets (event, point))
  * @property {ToolHelp|(() => ToolHelp)} [help]   The tool's guide, shown while it is in use (and as its toolclip)
+ * @property {{module: string, section?: string}} [manual]   Its section of the guide (the guide's ? button opens it)
  * @property {object} [toolclip]      Foundry's toolclip (else one is made from `help`)
  */
 

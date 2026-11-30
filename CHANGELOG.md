@@ -2,6 +2,13 @@
 
 The module got its own repository at version 1.2.0; the entries before it are summaries.
 
+## 1.4.1
+
+- The guide: a searchable manual with a chapter for each module of the family (a chapter opens once its module is
+  installed and enabled). Open it with the ? button in the Kostis's Flying Paths controls, the launcher, or the ? in
+  any tool's guide (which opens that tool's own section). Search with the box at its top or Ctrl+F in it; the arrows
+  (or Enter) step through every match. Members add their chapters with `KFP.manual.register`.
+
 ## 1.4.0
 
 - Tool guides: while a map tool of the family is in use, a panel at the bottom of the screen says what each click,
